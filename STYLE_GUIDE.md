@@ -112,9 +112,10 @@ style paints hidden faces with it. Do not use the filled styles: they turn into 
 
 Display at 30–36px in bars and 64–96px in feature tiles. Do not mix in other icon sets.
 
-Current assignments: shield (brand), microscope (Research), lightbulb (Lab), heart (MHDash), castle (SIEGE), chat-bubbles (Network),
-graduation-cap (Education), book-stack (KB), terminal (Pyram), cpu (Ram65), package (Products), megaphone (News Hub), weather (Weather), documents (News),
-paint-palette (Icons), folder-files (Gallery).
+Current assignments: shield (brand), microscope (Research), lightbulb (Labs), heart (MHDash), castle (SIEGE), chat-bubbles (Network),
+graduation-cap (Education), book-stack (KB), terminal (PyRam), cpu (Ram65), server-rack (Ramux), slide-deck (Unpaged),
+threat-target (Range), package (Products), megaphone (News Hub), weather (Weather), documents (News),
+paint-palette (Icons), gamepad (RamPlay), folder-files (Gallery).
 
 ## 6. Mascot
 
@@ -124,7 +125,7 @@ optional; when used, keep it small (about 100px) near the footer or a contact bl
 
 On the homepage the sheep has a speech bubble with no heading: one sentence that opens with a greeting for the
 time of day and points to one thing to read: a Knowledge Base entry, or one of the three sections of the page. The entry changes every 8 seconds, pausing while the pointer or keyboard focus is on the bubble; a click on the sheep
-moves on at once. With `prefers-reduced-motion` there is no timer. The lines are a short
+opens the chat with Ram (ram.socialshields.org), or moves on to the next entry if the chat cannot load. With `prefers-reduced-motion` there is no timer. The lines are a short
 list in `index.html`; add to it when the Knowledge Base or the project list grows.
 
 ## 7. Shared elements every subsite has

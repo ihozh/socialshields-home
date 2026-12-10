@@ -6,6 +6,17 @@
 <title>Social Shields</title>
 <meta name="description" content="An ecosystem for security research, education, and products. We build tools that give students hands-on resources and deliver practical solutions for public services.">
 <meta name="theme-color" content="#f8f8f8">
+<link rel="canonical" href="https://socialshields.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Social Shields">
+<meta property="og:title" content="Social Shields">
+<meta property="og:description" content="An ecosystem for security research, education, and products. We build tools that give students hands-on resources and deliver practical solutions for public services.">
+<meta property="og:url" content="https://socialshields.org/">
+<meta property="og:image" content="https://socialshields.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Social Shields: security research, education, and products, with the gold ram mascot.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/shield.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,6 +142,11 @@
     .bar:has(.group.open) { padding-bottom: 12px; }
     .bar:has(.group.open) ul { max-height: 240px; opacity: 1; visibility: visible; transition-delay: 0s; }
   }
+  /* Narrow desktop windows: the brand keeps only the shield and the project columns tighten, so the bar stays on one row. */
+  @media (max-width: 1040px) {
+    .bar .brand span { display: none; }
+    .bar ul { grid-template-columns: repeat(3, 68px); }
+  }
   @media (max-width: 820px) {
     .bar-wrap { height: auto; }
     .hero-in { grid-template-columns: 1fr; padding-block: 40px 36px; text-align: center; }
@@ -177,16 +193,15 @@
         <button class="group-btn" type="button" aria-expanded="false"><img src="icons/microscope.svg" width="36" height="36" alt=""><span>Research</span></button>
         <ul>
           <li><a href="https://mhdash.socialshields.org/"><img src="icons/heart.svg" width="36" height="36" alt=""><span>MHDash</span></a></li>
-          <li><a href="https://siege.socialshields.org/"><img src="icons/castle.svg" width="36" height="36" alt=""><span>SIEGE</span></a></li>
-          <li><a href="https://network.socialshields.org/"><img src="icons/chat-bubbles.svg" width="36" height="36" alt=""><span>Network</span></a></li>
+          <li><a href="https://siege.socialshields.org/explorer"><img src="icons/castle.svg" width="36" height="36" alt=""><span>SIEGE</span></a></li>
         </ul>
       </div>
       <div class="group">
         <button class="group-btn" type="button" aria-expanded="false"><img src="icons/graduation-cap.svg" width="36" height="36" alt=""><span>Education</span></button>
         <ul>
           <li><a href="https://kb.socialshields.org/"><img src="icons/book-stack.svg" width="36" height="36" alt=""><span>KB</span></a></li>
-          <li><a href="https://labs.socialshields.org/"><img src="icons/lightbulb.svg" width="36" height="36" alt=""><span>Lab</span></a></li>
-          <li><a href="https://pyram.socialshields.org/"><img src="icons/terminal.svg" width="36" height="36" alt=""><span>Pyram</span></a></li>
+          <li><a href="https://labs.socialshields.org/"><img src="icons/lightbulb.svg" width="36" height="36" alt=""><span>Labs</span></a></li>
+          <li><a href="https://pyram.socialshields.org/"><img src="icons/terminal.svg" width="36" height="36" alt=""><span>PyRam</span></a></li>
           <li><a href="https://ramplay.socialshields.org/ram65/"><img src="icons/cpu.svg" width="36" height="36" alt=""><span>Ram65</span></a></li>
           <li><a href="https://ramux.socialshields.org/"><img src="icons/server-rack.svg" width="36" height="36" alt=""><span>Ramux</span></a></li>
           <li><a href="https://range.socialshields.org/"><img src="icons/threat-target.svg" width="36" height="36" alt=""><span>Range</span></a></li>
@@ -196,8 +211,7 @@
       <div class="group">
         <button class="group-btn" type="button" aria-expanded="false"><img src="icons/package.svg" width="36" height="36" alt=""><span>Products</span></button>
         <ul>
-          <li><a href="https://hub.socialshields.org/"><img src="icons/megaphone.svg" width="36" height="36" alt=""><span>News Hub</span></a></li>
-          <li><a href="https://weather.socialshields.org/"><img src="icons/weather.svg" width="36" height="36" alt=""><span>Weather</span></a></li>
+          <li><a href="https://hub.socialshields.org/docs"><img src="icons/megaphone.svg" width="36" height="36" alt=""><span>News Hub</span></a></li>
           <li><a href="https://news.socialshields.org/"><img src="icons/documents.svg" width="36" height="36" alt=""><span>News</span></a></li>
           <li><a href="https://icons.socialshields.org/"><img src="icons/paint-palette.svg" width="36" height="36" alt=""><span>Icons</span></a></li>
           <li><a href="https://ramplay.socialshields.org/"><img src="icons/gamepad.svg" width="36" height="36" alt=""><span>RamPlay</span></a></li>
@@ -286,8 +300,17 @@
       const group = btn.closest(".group"), open = !group.classList.contains("open");
       document.querySelectorAll(".group").forEach((g) => { g.classList.remove("open"); g.querySelector(".group-btn").setAttribute("aria-expanded", "false"); });
       group.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open));
+      syncBar();
     });
   });
+  // On a wide window every list opens together (hover, keyboard focus, or a tap on any name), so every button says so.
+  const bar = document.querySelector(".bar"), wide = matchMedia("(min-width: 821px)");
+  function syncBar() {
+    const all = wide.matches && (bar.matches(":hover, :focus-within") || !!bar.querySelector(".group.open"));
+    bar.querySelectorAll(".group").forEach((g) => g.querySelector(".group-btn").setAttribute("aria-expanded", String(all || g.classList.contains("open"))));
+  }
+  ["pointerenter", "pointerleave", "focusin", "focusout"].forEach((t) => bar.addEventListener(t, () => setTimeout(syncBar)));
+  wide.addEventListener("change", syncBar);
   // A card lists at most three projects; a longer list gets a "More" line that opens and closes the rest.
   // Without this script every project stays visible.
   const SHOWN = 3;
@@ -322,10 +345,10 @@
     ["Want to see our studies? Go to", "Research", "#research", ": AI for mental health and a blockchain built for class."],
     ["One to read:", "Malware", KB + "/310/map/#node/malware-types", ", the main kinds of malicious software and how they differ."],
     ["Next up:", "Von Neumann Architecture", KB + "/articles/von-neumann.html", ", why programs live in memory instead of in the wiring."],
-    ["Here to learn? Go to", "Education", "#education", ": a knowledge base, labs, Python, a Linux desktop and lecture decks."],
+    ["Here to learn? Go to", "Education", "#education", ": articles, labs, Python, 8-bit games, Linux, networks and lecture decks."],
     ["Worth a look:", "Threat, Attack, Exploit", KB + "/310/map/#node/threat-attack-vuln", ", three words people mix up, sorted out."],
     ["One to read:", "Karnaugh Map", KB + "/articles/k-map.html", ", a truth table redrawn as a grid so terms can be merged."],
-    ["Need a tool? Go to", "Products", "#products", ": a news API, a live news feed, icons and a game console."],
+    ["Need a tool? Go to", "Products", "#products", ": a news API, a live news feed, icons, a game console and a student gallery."],
     ["Next up:", "Fetch-Execute Cycle", KB + "/articles/fetch-execute.html", ": fetch, decode, execute, repeat. What a CPU does all day."],
     ["Curious? Try", "SLE and ALE", KB + "/310/map/#node/cba-sle-ale", ", putting a yearly dollar figure on a risk."],
     ["Worth a look:", "De Morgan's Laws", KB + "/115/map/#node/de-morgan", ", how a NOT turns ANDs into ORs."],
