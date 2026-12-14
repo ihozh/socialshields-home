@@ -112,7 +112,7 @@ style paints hidden faces with it. Do not use the filled styles: they turn into 
 
 Display at 30–36px in bars and 64–96px in feature tiles. Do not mix in other icon sets.
 
-Current assignments: shield (brand), microscope (Research), lightbulb (Labs), heart (MHDash), castle (SIEGE), chat-bubbles (Network),
+Current assignments: shield (brand), microscope (Research), lightbulb (Labs), heart (MHDash), castle (SIEGE), compliance-ledger (Chronicle), chat-bubbles (Network),
 graduation-cap (Education), book-stack (KB), terminal (PyRam), cpu (Ram65), server-rack (Ramux), slide-deck (Unpaged),
 threat-target (Range), package (Products), megaphone (News Hub), weather (WARD), documents (News),
 paint-palette (Icons), gamepad (RamPlay), folder-files (Gallery).
