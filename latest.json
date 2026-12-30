@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "type": "topic",
+      "title": "Weather attack resilience: stopping injected data before it cascades into physical systems.",
+      "url": "https://ward.socialshields.org/",
+      "meta": "WARD"
+    },
+    {
+      "type": "topic",
+      "title": "AI for suicide prevention, with a live dataset and a benchmark.",
+      "url": "https://mhdash.socialshields.org/",
+      "meta": "MHDash"
+    }
+  ]
+}

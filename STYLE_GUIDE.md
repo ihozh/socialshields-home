@@ -93,6 +93,13 @@ small uppercase label directly above a heading.
   name as a green heading, then one line per project (16px, ink), each closed by a 1px rule and ending in a small
   green arrow; the whole line is the link. No color fills, no icons, no carousel or timed rotation, and project
   names are not shown as headings.
+- Latest row (homepage): above the section cards, a row of small cards with no heading, each one thing that is
+  new: a tech headline, a high-star repository, a research paper, a research topic. Four show at a time; the row
+  slides sideways in a loop and moves on by one card every four seconds while nobody is using it. This is the one
+  place on the page that moves on a timer; it stops under the pointer or keyboard focus and with
+  `prefers-reduced-motion`. A card is `--ss-card` with the 1px border and the 22px radius, 20px padding: the title,
+  then one closing line with the source in green (600), a muted note and the arrow. Hover lifts it 2px and shows a
+  short gold rule on its top edge.
 - Breakpoint 820px: stack grids to one column, center text.
 - Phone first: no horizontal scroll, 44px minimum tap targets.
 - No rubber-band overscroll: the page stops at its top and bottom edges (`overscroll-behavior: none`, set by
