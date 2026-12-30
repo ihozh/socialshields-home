@@ -393,10 +393,11 @@
     const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
     const section = document.getElementById("latest"), list = document.getElementById("latest-list");
 
-    const load = (url) => fetch(url, { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .then((d) => (Array.isArray(d.items) ? d.items : []))
-      .catch(() => []);
+    const get = (url) => fetch(url, { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const itemsOf = (d) => (Array.isArray(d.items) ? d.items : []);
+    // The first answer of /api/latest is shared with the speech bubble's script below, which reads its `tips`, so a
+    // page view asks the Worker once and not twice.
+    window.ssLatest = get("api/latest");
     const ok = (it) => it && KINDS.includes(it.type) && typeof it.title === "string" && it.title && /^https?:\/\//i.test(it.url || "");
     const when = (it) => Date.parse(it.time || it.date || "") || 0;
 
@@ -485,8 +486,10 @@
       move(cardStep());
     }, STEP_EVERY);
 
+    let first = true;
     async function refresh() {
-      const [mine, auto] = await Promise.all([load("latest.json"), load("api/latest")]);
+      const [mine, auto] = (await Promise.all([get("latest.json"), first ? window.ssLatest : get("api/latest")])).map(itemsOf);
+      first = false;
       const items = [...mine, ...auto].filter(ok);
       if (items.length) draw(items);
     }
@@ -536,9 +539,9 @@
   }
   sizeUp();
   let lineAt = 0;
-  // Knowledge points from the Knowledge Base, by way of /api/latest. The greeting line stays first; after it the
+  // Knowledge points from the Knowledge Base, by way of /api/latest (the answer the Latest script above asked for). The greeting line stays first; after it the
   // points take the place of the entries written above, with one of the three section lines after every four.
-  fetch("api/latest", { headers: { Accept: "application/json" } }).then((r) => (r.ok ? r.json() : {})).then((d) => {
+  (window.ssLatest || Promise.resolve({})).then((d) => {
     const tips = (Array.isArray(d.tips) ? d.tips : []).filter((t) => t && typeof t.title === "string" && typeof t.text === "string" && /^https:\/\/kb\.socialshields\.org\//.test(t.url || ""));
     if (tips.length < 4) return;
     const OPEN = ["Curious? Try", "One to read:", "Next up:", "Worth a look:"];

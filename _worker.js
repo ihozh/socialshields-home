@@ -118,7 +118,13 @@ async function latest(request, env, ctx) {
   const cache = caches.default;
   const key = new Request(new URL("/api/latest", request.url).toString());
   const hit = await cache.match(key);
-  if (hit) return hit;
+  // A kept answer goes out with our own browser time: left alone, the zone's "Browser Cache TTL" setting stretches
+  // it to hours, and a visitor's browser would then show the same cards all afternoon.
+  if (hit) {
+    const res = new Response(hit.body, hit);
+    res.headers.set("Cache-Control", `public, max-age=${BROWSER_TTL}`);
+    return res;
+  }
 
   const graph = getGraph();
   const sources = await Promise.allSettled([getNews(), getGithub(env), graph.then(getPapers)]);
