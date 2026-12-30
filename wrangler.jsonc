@@ -1,0 +1,11 @@
+{
+  // socialshields.org: the static files of this folder, plus _worker.js for /api/latest.
+  "name": "socialshields-home",
+  "main": "_worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}

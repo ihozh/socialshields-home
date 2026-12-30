@@ -1,5 +1,7 @@
-// GET /api/latest: the automatic half of the homepage's "Latest" cards.
-// It collects tech headlines from News Hub, recent high-star repositories from GitHub and two research papers
+// The Worker behind socialshields.org. It serves the static files of this repository and answers one address of
+// its own, GET /api/latest: the automatic half of the homepage's "Latest" cards.
+//
+// /api/latest collects tech headlines from News Hub, recent high-star repositories from GitHub and two research papers
 // from the Knowledge Graph, and returns them as one list. The hand-written half (research topics, more papers,
 // student posts) lives in /latest.json and never passes here.
 //
@@ -7,7 +9,7 @@
 // in UTC, or null; `note` is a short closing remark shown in place of the item's age.
 // The answer is kept at the edge for ten minutes, so visitors do not each reach the upstream services.
 //
-// Optional setting (Cloudflare Pages → Settings → Variables): GITHUB_TOKEN, a token with no scopes, which lifts
+// Optional setting (Cloudflare → this Worker → Settings → Variables and Secrets): GITHUB_TOKEN, a token with no scopes, which lifts
 // GitHub's limit for anonymous searches.
 
 const NEWS_URL = "https://hub.socialshields.org/api/latest?category=tech&language=en&limit=8";
@@ -92,7 +94,7 @@ async function getPapers() {
   }));
 }
 
-export async function onRequestGet({ request, env, waitUntil }) {
+async function latest(request, env, ctx) {
   const cache = caches.default;
   const key = new Request(new URL("/api/latest", request.url).toString());
   const hit = await cache.match(key);
@@ -111,6 +113,17 @@ export async function onRequestGet({ request, env, waitUntil }) {
       "Cache-Control": items.length ? `public, max-age=${BROWSER_TTL}, s-maxage=${complete ? TTL : TTL_PARTIAL}` : "no-store",
     },
   });
-  if (items.length) waitUntil(cache.put(key, res.clone()));
+  if (items.length) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/latest") {
+      if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET" } });
+      return latest(request, env, ctx);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};

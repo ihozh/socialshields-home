@@ -1,0 +1,9 @@
+_worker.js
+wrangler.jsonc
+.assetsignore
+.git
+.gitignore
+.wrangler
+.impeccable
+.claude
+node_modules
