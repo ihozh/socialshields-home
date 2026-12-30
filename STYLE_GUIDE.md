@@ -132,8 +132,8 @@ optional; when used, keep it small (about 100px) near the footer or a contact bl
 
 On the homepage the sheep has a speech bubble with no heading: one sentence that opens with a greeting for the
 time of day and points to one thing to read: a Knowledge Base entry, or one of the three sections of the page. The entry changes every 8 seconds, pausing while the pointer or keyboard focus is on the bubble; a click on the sheep
-opens the chat with Ram (ram.socialshields.org), or moves on to the next entry if the chat cannot load. With `prefers-reduced-motion` there is no timer. The lines are a short
-list in `index.html`; add to it when the Knowledge Base or the project list grows.
+opens the chat with Ram (ram.socialshields.org), or moves on to the next entry if the chat cannot load. With `prefers-reduced-motion` there is no timer. The bubble keeps one height, that of its longest line at the current width, so the page below it never moves when the line changes. The Knowledge Base lines are knowledge points picked at random, which `/api/latest` sends as `tips`; the three section lines, and a short
+list to fall back on, are in `index.html`.
 
 ## 7. Shared elements every subsite has
 

@@ -5,6 +5,9 @@
 // from the Knowledge Graph, and returns them as one list. The hand-written half (research topics, more papers,
 // student posts) lives in /latest.json and never passes here.
 //
+// The answer also carries `tips`: knowledge points from the Knowledge Base, { title, url, text }, for the sheep's
+// speech bubble.
+//
 // Each item: { type, title, url, meta, note, time }. `type` is "news", "github" or "research"; `time` is an ISO date
 // in UTC, or null; `note` is a short closing remark shown in place of the item's age.
 // The answer is kept at the edge for ten minutes, so visitors do not each reach the upstream services.
@@ -19,6 +22,11 @@ const GITHUB_COUNT = 6;
 const GRAPH_URL = "https://kg.socialshields.org/graph.json";
 const PAPER_COUNT = 2;       // research papers per answer, drawn afresh each time the answer is rebuilt
 const PAPER_YEARS = 5;       // drawn from papers this recent, when there are enough of them
+const TIP_COUNT = 12;        // knowledge points per answer, for the speech bubble
+const TIP_LENGTH = 118;      // title plus sentence, in characters: what fits the bubble in four lines
+// A knowledge point's sentence says why it matters to a student. Ones that talk about the course itself (the exam,
+// the labs, the textbook) are left out: the bubble speaks to any visitor.
+const TIP_SKIP = /exam|course|module|quiz|asked|tested|midterm|lecture|chapter|textbook|grade|syllabus|\bclass\b|\blabs?\b|homework|assignment|matching|\bfinal\b|\btest\b/i;
 const TTL = 600;             // seconds, when every source answered
 const BROWSER_TTL = 60;      // seconds a browser may reuse the answer
 const TTL_PARTIAL = 60;      // seconds, when one failed: try again soon
@@ -72,19 +80,23 @@ async function getGithub(env) {
     }));
 }
 
+const getGraph = () => getJson(GRAPH_URL, { Accept: "application/json", "User-Agent": "SocialShields-Home/1.0" });
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
 // Research papers from the Knowledge Graph: the papers the knowledge base explains, each filed under a research
 // topic. Each answer carries two, picked at random from the recent ones, so the cards change through the day.
 // The link opens the page that explains the paper.
-async function getPapers() {
-  const graph = await getJson(GRAPH_URL, { Accept: "application/json", "User-Agent": "SocialShields-Home/1.0" });
+function getPapers(graph) {
   const all = (graph.nodes || []).filter((n) => n.type === "article" && n.kind === "research" && n.title && isWebUrl(n.url));
   const recent = all.filter((n) => n.year >= new Date().getUTCFullYear() - PAPER_YEARS + 1);
-  const papers = recent.length >= PAPER_COUNT ? recent : all;
-  for (let i = papers.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [papers[i], papers[j]] = [papers[j], papers[i]];
-  }
-  return papers.slice(0, PAPER_COUNT).map((n) => ({
+  return shuffle(recent.length >= PAPER_COUNT ? recent : all).slice(0, PAPER_COUNT).map((n) => ({
     type: "research",
     title: n.title,
     url: n.url,
@@ -94,18 +106,28 @@ async function getPapers() {
   }));
 }
 
+// Knowledge points for the speech bubble: a title and one plain sentence, short enough for the bubble. The link
+// opens the point on its course's knowledge map.
+function getTips(graph) {
+  const points = (graph.nodes || []).filter((n) => n.type === "concept" && n.title && n.summary && isWebUrl(n.url)
+    && n.title.length + n.summary.length <= TIP_LENGTH && !TIP_SKIP.test(n.title + " " + n.summary));
+  return shuffle(points).slice(0, TIP_COUNT).map((n) => ({ title: n.title, url: n.url, text: n.summary }));
+}
+
 async function latest(request, env, ctx) {
   const cache = caches.default;
   const key = new Request(new URL("/api/latest", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
 
-  const sources = await Promise.allSettled([getNews(), getGithub(env), getPapers()]);
+  const graph = getGraph();
+  const sources = await Promise.allSettled([getNews(), getGithub(env), graph.then(getPapers)]);
+  const tips = await graph.then(getTips, () => []);
   const items = sources.flatMap((s) => (s.status === "fulfilled" ? s.value : []));
   const complete = sources.every((s) => s.status === "fulfilled");
   sources.forEach((s) => { if (s.status === "rejected") console.warn("latest:", s.reason && s.reason.message); });
 
-  const res = new Response(JSON.stringify({ items }), {
+  const res = new Response(JSON.stringify({ items, tips }), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       // The edge keeps the answer for the full time (s-maxage); a visitor's browser only for a minute, so a page
